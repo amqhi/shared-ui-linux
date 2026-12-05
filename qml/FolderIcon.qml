@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Two-layer folder icon drawn from folder_back.svg and folder_front.svg (viewBox 64x52).
 // It is drawn as vector paths, so it is tinted by color alone and needs no offscreen layer.
 Item {
     id: root
