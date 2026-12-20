@@ -1,5 +1,5 @@
 
-#include "AnemoneoThemeManager.h"
+#include "anemoneo_theme_manager.h"
 
 #include <QCoreApplication>
 #include <QGuiApplication>

@@ -19,8 +19,8 @@ qt_add_qml_module(shared_ui
         NO_PLUGIN
 
         SOURCES
-        src/AnemoneoThemeManager.h
-        src/AnemoneoThemeManager.cpp
+        src/anemoneo_theme_manager.h
+        src/anemoneo_theme_manager.cpp
 
         QML_FILES
         qml/AnemoneoIconButton.qml
