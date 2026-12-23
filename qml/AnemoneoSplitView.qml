@@ -30,6 +30,25 @@ Item {
     property bool sidebarVisible: true
     property bool centerVisible: true
 
+
+    // Animate the content offset independently of the window width.
+    // This prevents window resizing from triggering content animations.
+    readonly property real targetContentLeftOffset:
+        (sidebarVisible ? sidebarWidth : 0)
+        + (centerVisible ? centerWidth : 0)
+
+    // Disable animations while resizing panels to keep dragging responsive.
+    property real animatedContentLeftOffset: targetContentLeftOffset
+
+    Behavior on animatedContentLeftOffset {
+        enabled: !resizeDrag.active && !centerResizeDrag.active
+
+        NumberAnimation {
+            duration: 250
+            easing.type: Easing.InOutCubic
+        }
+    }
+
     // Sidebar
     Rectangle {
         id: sidebar
@@ -227,25 +246,9 @@ Item {
         readonly property real leftOffset: (root.sidebarVisible ? root.sidebarWidth : 0)
             + (root.centerVisible ? root.centerWidth : 0)
 
-        x: leftOffset
-        width: Math.max(0, root.width - leftOffset)
+        x: root.animatedContentLeftOffset
+        width: Math.max(0, root.width - x)
         height: parent.height
-
-        Behavior on x {
-            enabled: !resizeDrag.active && !centerResizeDrag.active
-            NumberAnimation {
-                duration: 250
-                easing.type: Easing.InOutCubic
-            }
-        }
-
-        Behavior on width {
-            enabled: (!resizeDrag.active && !centerResizeDrag.active) || !root.sidebarVisible
-            NumberAnimation {
-                duration: 250
-                easing.type: Easing.InOutCubic
-            }
-        }
 
         ColumnLayout {
             anchors.fill: parent
