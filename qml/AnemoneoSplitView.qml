@@ -8,8 +8,12 @@ Item {
     property alias sidebarWidth: sidebar.width
     property alias sidebarToolbar: sidebarToolbar.data
     property alias sidebarBody: sidebarBody.data
+    property alias centerWidth: center.width
     property alias centerToolbar: centerToolbar.data
     property alias centerBody: centerBody.data
+    property real centerToolbarMarginStart: 0
+    property real centerToolbarMarginEnd: 0
+
     property alias contentToolbar: contentToolbar.data
     property real contentToolbarMarginStart: 0
     property real contentToolbarMarginEnd: 0
@@ -18,6 +22,10 @@ Item {
     property real sidebarMinimumWidth: 100
     property real sidebarMaximumWidth: 480
     property real sidebarResizeStartWidth: 0
+
+    property real centerMinimumWidth: 100
+    property real centerMaximumWidth: 480
+    property real centerResizeStartWidth: 0
 
     property bool sidebarVisible: true
     property bool centerVisible: true
@@ -126,12 +134,21 @@ Item {
         ColumnLayout {
             anchors.fill: parent
             spacing: 0
+            anchors.rightMargin: 1
 
             Item {
                 id: centerToolbar
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: 48
+                Layout.leftMargin: root.centerToolbarMarginStart
+                Layout.rightMargin: root.centerToolbarMarginEnd
+                Behavior on Layout.leftMargin {
+                    NumberAnimation {
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
 
             Item {
@@ -142,10 +159,63 @@ Item {
             }
         }
 
+        Rectangle {
+            // Actual showing divider of center, resizing is in centerResizeHandleArea
+            id: centerResizeHandle
+            width: 1
+            height: parent.height
+            anchors.right: parent.right
+            color: Theme.dividerColor
+        }
+
         Behavior on x {
+            enabled: !resizeDrag.active && !centerResizeDrag.active
             NumberAnimation {
                 duration: 250
                 easing.type: Easing.InOutCubic
+            }
+        }
+    }
+
+    Item {
+        id: centerResizeHandleArea
+
+        x: (root.sidebarVisible ? root.sidebarWidth : 0) + (root.centerVisible ? root.centerWidth - 4 : -root.centerWidth - 4)
+        width: 8
+        height: parent.height
+
+        Behavior on x {
+            enabled: !resizeDrag.active && !centerResizeDrag.active
+            NumberAnimation {
+                duration: 250
+                easing.type: Easing.InOutCubic
+            }
+        }
+
+        HoverHandler {
+            id: centerResizeHover
+            cursorShape: Qt.SplitHCursor
+        }
+
+        DragHandler {
+            id: centerResizeDrag
+            target: null
+            enabled: root.centerVisible
+            margin: 4
+            dragThreshold: 2
+            xAxis.enabled: true
+            yAxis.enabled: false
+            cursorShape: Qt.SplitHCursor
+            onActiveChanged: {
+                if (active)
+                    root.centerResizeStartWidth = root.centerWidth
+            }
+            onTranslationChanged: {
+                if (!active)
+                    return
+                root.centerWidth = Math.max(root.centerMinimumWidth,
+                    Math.min(root.centerMaximumWidth,
+                        root.centerResizeStartWidth + activeTranslation.x))
             }
         }
     }
@@ -154,12 +224,15 @@ Item {
     Item {
         id: content
 
-        x: root.sidebarVisible ? root.sidebarWidth : 0
-        width: root.sidebarVisible ? root.width - root.sidebarWidth : root.width
+        readonly property real leftOffset: (root.sidebarVisible ? root.sidebarWidth : 0)
+            + (root.centerVisible ? root.centerWidth : 0)
+
+        x: leftOffset
+        width: Math.max(0, root.width - leftOffset)
         height: parent.height
 
         Behavior on x {
-            enabled: !resizeDrag.active
+            enabled: !resizeDrag.active && !centerResizeDrag.active
             NumberAnimation {
                 duration: 250
                 easing.type: Easing.InOutCubic
@@ -167,7 +240,7 @@ Item {
         }
 
         Behavior on width {
-            enabled: !resizeDrag.active || !root.sidebarVisible
+            enabled: (!resizeDrag.active && !centerResizeDrag.active) || !root.sidebarVisible
             NumberAnimation {
                 duration: 250
                 easing.type: Easing.InOutCubic
