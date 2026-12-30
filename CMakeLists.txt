@@ -24,6 +24,7 @@ qt_add_qml_module(shared_ui
 
         QML_FILES
         qml/AnemoneoIconButton.qml
+        qml/AnemoneoIconDropdownButton.qml
         qml/AnemoneoInput.qml
         qml/AnemoneoOutlinedButton.qml
         qml/AnemoneoSharedOverlay.qml
