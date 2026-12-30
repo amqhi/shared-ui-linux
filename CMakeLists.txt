@@ -30,6 +30,7 @@ qt_add_qml_module(shared_ui
         qml/AnemoneoSharedOverlay.qml
         qml/AnemoneoSolidButton.qml
         qml/AnemoneoSplitView.qml
+        qml/AnemoneoTabSwitcher.qml
         qml/AnemoneoTextButton.qml
         qml/AnemoneoToast.qml
         qml/AnemoneoWindowControls.qml
