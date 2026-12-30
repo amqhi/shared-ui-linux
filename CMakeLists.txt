@@ -14,9 +14,9 @@ set_source_files_properties(qml/IconType.qml qml/ItemStatus.qml qml/ItemType.qml
 )
 
 qt_add_qml_module(shared_ui
+        STATIC
         URI Anemoneo
         OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Anemoneo
-        NO_PLUGIN
 
         SOURCES
         src/anemoneo_theme_manager.h
