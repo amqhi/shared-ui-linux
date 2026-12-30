@@ -17,6 +17,7 @@ import QtQuick.Controls
 // Selection works like a desktop file manager: click, Ctrl/Cmd+click to toggle, Shift+click for a range,
 // and a rubber band with the mouse. The selection is kept by itemId, and the view only reports it through
 // selectedItemIds. The selection is cleared when the model is reset or replaced.
+// A double click on an item without modifiers emits itemActivated; a single click only selects.
 // The model has to be a QAbstractItemModel (the ids are read through a DelegateModel).
 //
 // A mouse drag on empty space selects with a rubber band. A drag that starts on an item
@@ -47,7 +48,7 @@ GridView {
 
     signal clicked()
     signal secondaryClicked(real x, real y)
-    signal itemClicked(var itemId, string itemName, int itemType)
+    signal itemActivated(var itemId, string itemName, int itemType)
     signal itemSecondaryClicked(var itemId, string itemName, int itemType, real x, real y)
     // The pointer went up while an item drag was active. Drop areas are cleared when Drag.active falls, so the drop has to be taken here.
     signal itemDragReleased(var itemIds)
@@ -176,8 +177,19 @@ GridView {
             selected[key] = itemId
             root._anchorIndex = index
             root._applySelection(selected)
-            root.itemClicked(itemId, root._itemAt(index).name, root._itemAt(index).type)
         }
+    }
+
+    function _handleDoubleTap() {
+        const point = tapHandler.point
+        if ((point.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0)
+            return
+        const position = root._contentPosition(tapHandler.parent, point.position)
+        const index = root._indexAtPosition(position.x, position.y)
+        if (index < 0)
+            return
+        const item = root._itemAt(index)
+        root.itemActivated(item.itemId, item.name, item.type)
     }
 
     function _pressIndex(handler) {
@@ -318,6 +330,7 @@ GridView {
     TapHandler {
         id: tapHandler
         onTapped: root._handleTap()
+        onDoubleTapped: root._handleDoubleTap()
     }
 
     TapHandler {
